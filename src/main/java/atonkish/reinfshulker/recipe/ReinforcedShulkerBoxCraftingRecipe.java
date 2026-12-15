@@ -4,25 +4,25 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.RawShapedRecipe;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.ShapedRecipe;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 
 public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
-  final RawShapedRecipe raw;
+  final ShapedRecipePattern raw;
   final ItemStack result;
 
   public ReinforcedShulkerBoxCraftingRecipe(
       String group,
-      CraftingRecipeCategory category,
-      RawShapedRecipe raw,
+      CraftingBookCategory category,
+      ShapedRecipePattern raw,
       ItemStack result,
       boolean showNotification) {
     super(group, category, raw, result, showNotification);
@@ -31,7 +31,7 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
   }
 
   public ReinforcedShulkerBoxCraftingRecipe(
-      String group, CraftingRecipeCategory category, RawShapedRecipe raw, ItemStack result) {
+      String group, CraftingBookCategory category, ShapedRecipePattern raw, ItemStack result) {
     this(group, category, raw, result, true);
   }
 
@@ -40,7 +40,7 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
     return ModRecipeSerializer.REINFORCED_SHULKER_BOX;
   }
 
-  private RawShapedRecipe getRaw() {
+  private ShapedRecipePattern getRaw() {
     return this.raw;
   }
 
@@ -49,11 +49,11 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
   }
 
   @Override
-  public ItemStack craft(
-      CraftingRecipeInput craftingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {
+  public ItemStack assemble(
+      CraftingInput craftingRecipeInput, HolderLookup.Provider wrapperLookup) {
     Item item = this.getResult().copy().getItem();
-    ItemStack itemStack = craftingRecipeInput.getStackInSlot(4);
-    return itemStack.copyComponentsToNewStack(item, 1);
+    ItemStack itemStack = craftingRecipeInput.getItem(4);
+    return itemStack.transmuteCopy(item, 1);
   }
 
   public static class Serializer implements RecipeSerializer<ReinforcedShulkerBoxCraftingRecipe> {
@@ -66,20 +66,20 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
                           .optionalFieldOf("group", "")
                           .forGetter(
                               (recipe) -> {
-                                return recipe.getGroup();
+                                return recipe.group();
                               }),
-                      CraftingRecipeCategory.CODEC
+                      CraftingBookCategory.CODEC
                           .fieldOf("category")
-                          .orElse(CraftingRecipeCategory.MISC)
+                          .orElse(CraftingBookCategory.MISC)
                           .forGetter(
                               (recipe) -> {
-                                return recipe.getCategory();
+                                return recipe.category();
                               }),
-                      RawShapedRecipe.CODEC.forGetter(
+                      ShapedRecipePattern.MAP_CODEC.forGetter(
                           (recipe) -> {
                             return recipe.getRaw();
                           }),
-                      ItemStack.VALIDATED_CODEC
+                      ItemStack.STRICT_CODEC
                           .fieldOf("result")
                           .forGetter(
                               (recipe) -> {
@@ -93,8 +93,11 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
                               }))
                   .apply(instance, ReinforcedShulkerBoxCraftingRecipe::new);
             });
-    public static final PacketCodec<RegistryByteBuf, ReinforcedShulkerBoxCraftingRecipe>
-        PACKET_CODEC = PacketCodec.ofStatic(Serializer::write, Serializer::read);
+    public static final StreamCodec<RegistryFriendlyByteBuf, ReinforcedShulkerBoxCraftingRecipe>
+        PACKET_CODEC =
+            StreamCodec.of(
+                atonkish.reinfshulker.recipe.ReinforcedShulkerBoxCraftingRecipe.Serializer::write,
+                atonkish.reinfshulker.recipe.ReinforcedShulkerBoxCraftingRecipe.Serializer::read);
 
     public Serializer() {}
 
@@ -102,26 +105,28 @@ public class ReinforcedShulkerBoxCraftingRecipe extends ShapedRecipe {
       return CODEC;
     }
 
-    public PacketCodec<RegistryByteBuf, ReinforcedShulkerBoxCraftingRecipe> packetCodec() {
+    public StreamCodec<RegistryFriendlyByteBuf, ReinforcedShulkerBoxCraftingRecipe> streamCodec() {
       return PACKET_CODEC;
     }
 
-    private static ReinforcedShulkerBoxCraftingRecipe read(RegistryByteBuf buf) {
-      String string = buf.readString();
-      CraftingRecipeCategory craftingRecipeCategory =
-          (CraftingRecipeCategory) buf.readEnumConstant(CraftingRecipeCategory.class);
-      RawShapedRecipe rawShapedRecipe = (RawShapedRecipe) RawShapedRecipe.PACKET_CODEC.decode(buf);
-      ItemStack itemStack = (ItemStack) ItemStack.PACKET_CODEC.decode(buf);
+    private static ReinforcedShulkerBoxCraftingRecipe read(RegistryFriendlyByteBuf buf) {
+      String string = buf.readUtf();
+      CraftingBookCategory craftingRecipeCategory =
+          (CraftingBookCategory) buf.readEnum(CraftingBookCategory.class);
+      ShapedRecipePattern rawShapedRecipe =
+          (ShapedRecipePattern) ShapedRecipePattern.STREAM_CODEC.decode(buf);
+      ItemStack itemStack = (ItemStack) ItemStack.STREAM_CODEC.decode(buf);
       boolean bl = buf.readBoolean();
       return new ReinforcedShulkerBoxCraftingRecipe(
           string, craftingRecipeCategory, rawShapedRecipe, itemStack, bl);
     }
 
-    private static void write(RegistryByteBuf buf, ReinforcedShulkerBoxCraftingRecipe recipe) {
-      buf.writeString(recipe.getGroup());
-      buf.writeEnumConstant(recipe.getCategory());
-      RawShapedRecipe.PACKET_CODEC.encode(buf, recipe.getRaw());
-      ItemStack.PACKET_CODEC.encode(buf, recipe.getResult());
+    private static void write(
+        RegistryFriendlyByteBuf buf, ReinforcedShulkerBoxCraftingRecipe recipe) {
+      buf.writeUtf(recipe.group());
+      buf.writeEnum(recipe.category());
+      ShapedRecipePattern.STREAM_CODEC.encode(buf, recipe.getRaw());
+      ItemStack.STREAM_CODEC.encode(buf, recipe.getResult());
       buf.writeBoolean(recipe.showNotification());
     }
   }
