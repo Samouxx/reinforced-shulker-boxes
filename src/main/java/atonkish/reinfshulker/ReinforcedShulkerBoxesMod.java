@@ -8,14 +8,12 @@ import net.minecraft.world.item.DyeColor;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
-import atonkish.reinfchest.ReinforcedChestsMod;
 import atonkish.reinfcore.api.ReinforcedCoreModInitializer;
 import atonkish.reinfcore.api.ReinforcedCoreRegistry;
 import atonkish.reinfcore.util.ReinforcingMaterial;
 import atonkish.reinfshulker.api.ReinforcedShulkerBoxesModInitializer;
 import atonkish.reinfshulker.api.ReinforcedShulkerBoxesRegistry;
 import atonkish.reinfshulker.block.cauldron.ModCauldronBehavior;
-import atonkish.reinfshulker.block.dispenser.ModDispenserBehavior;
 import atonkish.reinfshulker.recipe.ModRecipeSerializer;
 import atonkish.reinfshulker.util.ReinforcingMaterialSettings;
 
@@ -23,12 +21,8 @@ public class ReinforcedShulkerBoxesMod implements ModInitializer, ReinforcedCore
   public static final String MOD_ID = "reinfshulker";
   public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-  public static boolean IS_REINFCHEST_LOADED = false;
-
   @Override
-  public void onInitialize() {
-    IS_REINFCHEST_LOADED = FabricLoader.getInstance().isModLoaded(ReinforcedChestsMod.MOD_ID);
-  }
+  public void onInitialize() {}
 
   @Override
   public void onInitializeReinforcedCore() {
@@ -48,7 +42,6 @@ public class ReinforcedShulkerBoxesMod implements ModInitializer, ReinforcedCore
 
     // Block Entity Behaviors
     ModCauldronBehavior.init();
-    ModDispenserBehavior.init();
   }
 
   private static void initializeReinforcedCore() {

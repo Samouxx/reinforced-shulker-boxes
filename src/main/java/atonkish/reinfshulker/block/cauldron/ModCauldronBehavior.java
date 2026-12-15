@@ -3,6 +3,7 @@ package atonkish.reinfshulker.block.cauldron;
 import java.util.Map;
 
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -19,10 +20,12 @@ public class ModCauldronBehavior {
   private static final CauldronInteraction CLEAN_REINFORCED_SHULKER_BOX;
 
   public static void init() {
-    Map<Item, CauldronInteraction> map = CauldronInteraction.WATER.map();
     for (Map<DyeColor, Item> materialShulkerBoxMap : ModItems.REINFORCED_SHULKER_BOX_MAP.values()) {
       for (DyeColor color : DyeColor.values()) {
-        map.put(materialShulkerBoxMap.get(color), CLEAN_REINFORCED_SHULKER_BOX);
+        // 26.x: the water cauldron uses a dispatcher whose put method is opened by the access
+        // widener
+        CauldronInteractions.WATER.put(
+            materialShulkerBoxMap.get(color), CLEAN_REINFORCED_SHULKER_BOX);
       }
     }
   }

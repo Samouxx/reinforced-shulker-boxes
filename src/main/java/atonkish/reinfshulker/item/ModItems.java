@@ -15,7 +15,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 
 import atonkish.reinfcore.item.ModItemGroup;
 import atonkish.reinfcore.item.ModItemGroups;
@@ -47,11 +47,11 @@ public class ModItems {
           ModItems.register(
               ModBlocks.REINFORCED_SHULKER_BOX_MAP.get(material).get(color),
               REINFORCED_SHULKER_BOX_SETTINGS_MAP.get(material).get(color));
-      ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COLORED_BLOCKS)
+      CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COLORED_BLOCKS)
           .register(content -> content.accept(item));
-      ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
+      CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
           .register(content -> content.accept(item));
-      ItemGroupEvents.modifyEntriesEvent(ModItemGroups.REINFORCED_STORAGE)
+      CreativeModeTabEvents.modifyOutputEvent(ModItemGroups.REINFORCED_STORAGE)
           .register(content -> content.accept(item));
       REINFORCED_SHULKER_BOX_MAP.get(material).put(color, item);
     }

@@ -5,12 +5,12 @@ import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -43,7 +43,7 @@ public class ReinforcedShulkerBoxBlockEntity extends ShulkerBoxBlockEntity {
 
   @Override
   protected Component getDefaultName() {
-    String namespace = BlockEntityType.getKey(this.getType()).getNamespace();
+    String namespace = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()).getNamespace();
     return Component.translatable(
         "container." + namespace + "." + this.cachedMaterial.getName() + "ShulkerBox");
   }

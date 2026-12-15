@@ -1,7 +1,17 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "reinfchest"
+      ]
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "rewards": {
-    "recipes": ["reinfshulker:copper_shulker_box_from_reinforced_copper_chest"]
+    "recipes": [
+      "reinfshulker:copper_shulker_box_from_reinforced_copper_chest"
+    ]
   },
   "criteria": {
     "has_copper_chest": {
@@ -9,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": ["reinfchest:copper_chest"]
+            "items": [
+              "reinfchest:copper_chest"
+            ]
           }
         ]
       }
@@ -17,9 +29,14 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "reinfshulker:copper_shulker_box_from_reinforced_copper_chest"
+        "recipes": "reinfshulker:copper_shulker_box_from_reinforced_copper_chest"
       }
     }
   },
-  "requirements": [["has_copper_chest", "has_the_recipe"]]
+  "requirements": [
+    [
+      "has_copper_chest",
+      "has_the_recipe"
+    ]
+  ]
 }

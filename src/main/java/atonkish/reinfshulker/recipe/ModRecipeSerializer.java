@@ -13,8 +13,8 @@ public class ModRecipeSerializer {
 
   public static void init() {}
 
-  private static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(
-      String id, S serializer) {
+  private static <T extends Recipe<?>> RecipeSerializer<T> register(
+      String id, RecipeSerializer<T> serializer) {
     Identifier identifier = Identifier.fromNamespaceAndPath(ReinforcedShulkerBoxesMod.MOD_ID, id);
     return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, identifier, serializer);
   }
@@ -22,7 +22,6 @@ public class ModRecipeSerializer {
   static {
     REINFORCED_SHULKER_BOX =
         register(
-            "crafting_special_reinforcedshulkerbox",
-            new ReinforcedShulkerBoxCraftingRecipe.Serializer());
+            "crafting_special_reinforcedshulkerbox", ReinforcedShulkerBoxCraftingRecipe.SERIALIZER);
   }
 }

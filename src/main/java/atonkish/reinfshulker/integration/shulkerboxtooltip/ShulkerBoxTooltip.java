@@ -1,8 +1,8 @@
 package atonkish.reinfshulker.integration.shulkerboxtooltip;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import com.misterpemodder.shulkerboxtooltip.api.ShulkerBoxTooltipApi;
 import com.misterpemodder.shulkerboxtooltip.api.provider.PreviewProvider;
@@ -27,7 +27,8 @@ public class ShulkerBoxTooltip implements ShulkerBoxTooltipApi {
   public void registerProviders(PreviewProviderRegistry registry) {
     for (ReinforcingMaterial material : ReinforcingMaterials.MAP.values()) {
       String namespace =
-          BlockEntityType.getKey(ModBlockEntityType.REINFORCED_SHULKER_BOX_MAP.get(material))
+          BuiltInRegistries.BLOCK_ENTITY_TYPE
+              .getKey(ModBlockEntityType.REINFORCED_SHULKER_BOX_MAP.get(material))
               .getNamespace();
       String id = material.getName() + "_shulker_box";
       Item[] items =

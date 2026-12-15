@@ -7,19 +7,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "include": [
-                "minecraft:custom_name",
-                "minecraft:container",
-                "minecraft:lock",
-                "minecraft:container_loot"
-              ],
-              "source": "block_entity"
-            }
-          ],
-          "name": "reinfshulker:yellow_gold_shulker_box"
+          "name": "reinfshulker:yellow_gold_shulker_box",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "minecraft:custom_name",
+              "minecraft:container",
+              "minecraft:lock",
+              "minecraft:container_loot"
+            ],
+            "source": "block_entity"
+          }
         }
       ]
     }

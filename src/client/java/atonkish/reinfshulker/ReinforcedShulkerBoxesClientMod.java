@@ -1,6 +1,10 @@
 package atonkish.reinfshulker;
 
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +16,7 @@ import atonkish.reinfcore.util.ReinforcingMaterial;
 import atonkish.reinfshulker.api.ReinforcedShulkerBoxesClientModInitializer;
 import atonkish.reinfshulker.api.ReinforcedShulkerBoxesClientRegistry;
 import atonkish.reinfshulker.block.entity.ModBlockEntityType;
+import atonkish.reinfshulker.block.entity.ReinforcedShulkerBoxBlockEntity;
 import atonkish.reinfshulker.client.render.block.entity.ReinforcedShulkerBoxBlockEntityRenderer;
 import atonkish.reinfshulker.util.ReinforcingMaterialSettings;
 
@@ -54,9 +59,26 @@ public class ReinforcedShulkerBoxesClientMod implements ReinforcedCoreClientModI
           ReinforcedShulkerBoxesMod.MOD_ID, material);
 
       // Block Entity Renderer
-      BlockEntityRenderers.register(
-          ModBlockEntityType.REINFORCED_SHULKER_BOX_MAP.get(material),
-          ReinforcedShulkerBoxBlockEntityRenderer::new);
+      // Block Entity Renderer: 26.4 replaced BlockEntityRenderers.register with a client registry,
+      // keyed by the block entity type's id. Anonymous class, not a method reference: the registry
+      // refuses the same object twice.
+      BlockEntityType<ReinforcedShulkerBoxBlockEntity> type =
+          ModBlockEntityType.REINFORCED_SHULKER_BOX_MAP.get(material);
+      BlockEntityRendererProvider<
+              ReinforcedShulkerBoxBlockEntity,
+              ReinforcedShulkerBoxBlockEntityRenderer.ReinforcedShulkerBoxRenderState>
+          provider =
+              new BlockEntityRendererProvider<>() {
+                @Override
+                public ReinforcedShulkerBoxBlockEntityRenderer create(
+                    BlockEntityRendererProvider.Context context) {
+                  return new ReinforcedShulkerBoxBlockEntityRenderer(context);
+                }
+              };
+      Registry.register(
+          BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+          BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type),
+          provider);
     }
   }
 }

@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -75,7 +76,7 @@ public class ReinforcedShulkerBoxBlock extends ShulkerBoxBlock {
     } else {
       AABB box =
           Shulker.getProgressDeltaAabb(
-                  1.0F, (Direction) state.getValue(FACING), 0.0F, 0.5F, pos.getBottomCenter())
+                  1.0F, (Direction) state.getValue(FACING), 0.0F, 0.5F, Vec3.atBottomCenterOf(pos))
               .deflate(1.0E-6D);
       return world.noCollision(box);
     }

@@ -1,12 +1,12 @@
 package atonkish.reinfshulker.util;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -18,29 +18,29 @@ import atonkish.reinfcore.util.ReinforcingMaterial;
 public enum ReinforcingMaterialSettings {
   COPPER(
       ReinforcedCoreRegistry.registerReinforcingMaterial("copper", 45, Items.COPPER_INGOT),
-      BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(SoundType.COPPER),
+      BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(BlockSoundSets.COPPER),
       new Item.Properties()),
   IRON(
       ReinforcedCoreRegistry.registerReinforcingMaterial("iron", 54, Items.IRON_INGOT),
       BlockBehaviour.Properties.of()
           .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
           .strength(2.0F, 6.0F)
-          .sound(SoundType.METAL),
+          .sound(BlockSoundSets.METAL),
       new Item.Properties()),
   GOLD(
       ReinforcedCoreRegistry.registerReinforcingMaterial("gold", 81, Items.GOLD_INGOT),
       BlockBehaviour.Properties.of()
           .instrument(NoteBlockInstrument.BELL)
           .strength(2.0F, 6.0F)
-          .sound(SoundType.METAL),
+          .sound(BlockSoundSets.METAL),
       new Item.Properties()),
   DIAMOND(
       ReinforcedCoreRegistry.registerReinforcingMaterial("diamond", 108, Items.DIAMOND),
-      BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(SoundType.METAL),
+      BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(BlockSoundSets.METAL),
       new Item.Properties()),
   NETHERITE(
       ReinforcedCoreRegistry.registerReinforcingMaterial("netherite", 108, Items.NETHERITE_INGOT),
-      BlockBehaviour.Properties.of().strength(2.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK),
+      BlockBehaviour.Properties.of().strength(2.0F, 1200.0F).sound(BlockSoundSets.NETHERITE_BLOCK),
       new Item.Properties().fireResistant());
 
   private final ReinforcingMaterial material;
@@ -68,10 +68,9 @@ public enum ReinforcingMaterialSettings {
             .dynamicShape()
             .noOcclusion()
             .isSuffocating(contextPredicate)
-            .isViewBlocking(contextPredicate)
-            .pushReaction(PushReaction.DESTROY)
-            .isRedstoneConductor(Blocks::always);
-    this.itemSettings = itemSettings.stacksTo(1);
+            .pushReaction(PushReaction.POPPED)
+            .isRedstoneConductor((state, world, pos) -> true);
+    this.itemSettings = itemSettings.stacksTo(1).dispensed(DispenseBehaviorIds.SHULKER_BOX);
   }
 
   public ReinforcingMaterial getMaterial() {
@@ -86,7 +85,7 @@ public enum ReinforcingMaterialSettings {
     MapColor mapColor =
         switch (color) {
           case PURPLE -> MapColor.TERRACOTTA_PURPLE;
-          default -> color.getMapColor();
+          default -> MapColor.DYE_TO_DEFAULT_COLOR.pick(color);
         };
 
     return this.blockSettings.mapColor(mapColor);
