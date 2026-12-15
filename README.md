@@ -1,3 +1,23 @@
+# Reinforced Shulker Boxes (26.x port)
+
+> **Unofficial port to Minecraft 26.4 (Fabric).**
+> This is a modified version of [Reinforced Shulker Boxes](https://github.com/Aton-Kish/reinforced-shulker-boxes) by **Aton-Kish**,
+> ported by **Samouxx** in December 2026. The original mod stopped at Minecraft 1.21.11.
+> Please report problems with this port [here](https://github.com/Samouxx/reinforced-shulker-boxes/issues), not to the original author.
+>
+> Changes from the original 3.5.0-beta:
+> - ported to Minecraft 26.4, with its library [Reinforced Core](https://github.com/Samouxx/reinforced-core), which is bundled in the jar;
+> - same block and item ids: shulker boxes from 1.21.11 worlds keep their contents (tested);
+> - the recipes that turn reinforced chests into boxes are only loaded when [Reinforced Chests](https://github.com/Samouxx/reinforced-chests) is installed;
+> - the automated tests (gametest) were removed;
+> - requires Fabric API; Mod Menu and ShulkerBoxTooltip are optional.
+>
+> To build: run `gradlew publishToMavenLocal` in the reinforced-core port first (same Minecraft version), then `gradlew build` here.
+>
+> License: MIT, like the original ([LICENSE](./LICENSE)).
+
+The original README follows.
+
 ![Reinforced Shulker Boxes](./images/header.png)
 
 [![Mod Loader: Fabric](https://img.shields.io/static/v1?label=modloader&message=fabric&color=brightgreen)](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
